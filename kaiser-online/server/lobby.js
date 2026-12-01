@@ -5,7 +5,7 @@
 
 import { Spiel } from './game.js';
 import { REGIONEN } from './data.js';
-import { sichern, laden, alleIds, loeschen } from './speicher.js';
+import { sichern, laden, alleIds, loeschen, ablegen } from './speicher.js';
 
 export const MAX_SPIELER = 9;
 
@@ -113,6 +113,43 @@ export class Lobby {
     loeschen(spielId);
   }
 
+  /** Zu Ende ist eine Runde mit Kaiser, oder wenn alle Regenten tot sind. */
+  istBeendet(spiel) { return !!spiel.sieger || spiel.phase === 'ende'; }
+
+  /**
+   * Warum dieses Konto die Runde nicht loeschen darf -- oder null, wenn es
+   * darf. Eine laufende Runde nimmt man anderen weg; das bleibt der
+   * Verwaltung vorbehalten.
+   */
+  loeschVerbot(spiel, konto) {
+    if (!konto) return 'Dazu müssen Sie angemeldet sein.';
+    if (konto.admin) return null;
+    if (!spiel.gestartet) {
+      return spiel.angelegtVon === konto.name ? null
+        : 'Eine Runde, die noch wartet, kann nur löschen, wer sie eröffnet hat.';
+    }
+    if (!this.istBeendet(spiel)) return 'Eine laufende Runde kann nur die Verwaltung löschen.';
+    return spiel.spielerVon(konto.name) ? null
+      : 'Eine beendete Runde kann nur löschen, wer mitgespielt hat.';
+  }
+
+  /**
+   * Nimmt eine ganze Runde aus der Lobby. Der Spielstand wird nicht
+   * vernichtet, sondern nach daten/abgelegt geschoben. Die Ruhmeshalle steht
+   * in einer eigenen Datei und bleibt unberuehrt.
+   */
+  loeschen(spielId, konto) {
+    const spiel = this.spiel(spielId);
+    if (!spiel) return { fehler: 'Diese Runde gibt es nicht mehr.' };
+    const verbot = this.loeschVerbot(spiel, konto);
+    if (verbot) return { fehler: verbot };
+    // Erst sichern, damit der abgelegte Stand der letzte ist
+    if (spiel.gestartet) sichern(spiel);
+    this.spiele.delete(spielId);
+    ablegen(spielId);
+    return { ok: true, name: spiel.name, lief: spiel.gestartet && !this.istBeendet(spiel) };
+  }
+
   /** Alle Runden, in denen dieses Konto einen Platz hat. */
   meineSpiele(konto) {
     return [...this.spiele.values()].filter(s => s.spielerVon(konto.name));
@@ -127,7 +164,7 @@ export class Lobby {
       jahr: spiel.jahr,
       phase: spiel.phase,
       gestartet: spiel.gestartet,
-      beendet: !!spiel.sieger,
+      beendet: this.istBeendet(spiel),
       sieger: spiel.sieger,
       angelegt: spiel.angelegt || null,
       angelegtVon: spiel.angelegtVon || null,
@@ -143,6 +180,7 @@ export class Lobby {
         region: spiel.gestartet || s.regionFest ? REGIONEN[s.region] : null
       })),
       dabei: !!spiel.spielerVon(konto.name),
+      loeschbar: !this.loeschVerbot(spiel, konto),
       beitretbar: !spiel.gestartet && spiel.spieler.length < MAX_SPIELER
     };
   }

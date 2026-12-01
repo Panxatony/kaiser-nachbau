@@ -56,6 +56,16 @@ sechzig Jahren spielt. Wo eine Regel vom Original abweicht, steht es dabei.
   Schaden verlagert sich — 1,37 statt 1,95 zerstörte Märkte, 0,26 statt 0,18
   Palastteile. Nachzumessen mit `werkzeuge/schlachtmessung.mjs`.
 
+### Neu
+
+- **Runden lassen sich löschen.** Auf der Rundenkarte in der Lobby steht
+  dafür ein Knopf, wo man es darf: eine wartende Runde löscht, wer sie
+  eröffnet hat; eine beendete jeder, der mitgespielt hat; eine laufende nur
+  die Verwaltung, und erst nachdem sie den Namen der Runde eingetippt hat.
+  Wer gerade in der Runde sitzt, landet mit einem Hinweis in der Lobby. Der
+  Eintrag in der Ruhmeshalle bleibt. Der Spielstand wird nicht vernichtet,
+  sondern auf dem Server nach `daten/abgelegt/` geschoben.
+
 ### Behoben
 
 - **Spielernamen standen an sechs Stellen ohne Maskierung im HTML** (aus 18
@@ -66,6 +76,9 @@ sechzig Jahren spielt. Wo eine Regel vom Original abweicht, steht es dabei.
   Feldstellen, und die Prüfseiten laden keine Adresse aus der Abfragezeile.
 
 ### Werkzeuge und Betrieb
+
+- `ws` 8.23.1 statt 8.21: behebt eine Lücke, über die eine Gegenstelle den
+  Server mit Ping-Rahmen zum Speicherüberlauf bringen konnte.
 
 - `AGENTS.md`: was man wissen muss, bevor man hier etwas ändert oder
   ausrollt — die verbindlichen Regeln, der Aufbau der Systeme, die

@@ -164,7 +164,7 @@ Netbird-Adressen und Ansible-Pfade.
 
 ```bash
 cd kaiser-online
-npm test            # 202 Tests, laufen ohne Originalmaterial
+npm test            # 216 Tests, laufen ohne Originalmaterial
 npm start           # http://localhost:8420
 ```
 
@@ -283,10 +283,8 @@ Noch nicht beauftragt, nur festgehalten.
   Konten, Spielstände und die Ruhmeshalle enthalten; Kennwörter wären
   unwiederbringlich, denn sie liegen nur als Streuwert vor. `BETRIEB.md` sagt
   „ein Backup dieses einen Ordners genügt" — eingerichtet ist es nicht.
-* **Ein Work Item im GitLab ist offen und ungebaut** (Stand 27.11.2026):
-  **#3** Spielslots sollen sich löschen lassen. #1 (Verlosung der
-  Fürstentümer) und #4 (Wetter im Reich) sind gebaut, aber noch nicht
-  ausgerollt und vom Betreiber nicht geschlossen.
+* **Gelöschte Runden sammeln sich in `daten/abgelegt`** (seit 01.12.2026).
+  Niemand räumt dort auf; bei 20 KB je Runde ist das lange kein Problem.
 * **Startwerte des unbearbeiteten Originals ungeklärt.** Korn und Einwohner
   hängen im BASIC an einem Schalter des Bearbeiters (Speicherstelle 767,
   Zeile 800 und 801): 10.000 Maß und 2.000 Einwohner, oder 0 Maß und 1.000.

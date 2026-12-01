@@ -69,6 +69,7 @@ klammheimlich in eine Runde, die jemand seit sechzig Jahren spielt.
 |------|--------|
 | `daten/konten.json` | Konten, Einstellungen und gültige Sitzungen |
 | `daten/spiele/*.json` | je eine laufende Spielrunde |
+| `daten/abgelegt/*.json` | gelöschte Runden, mit Zeitstempel im Namen; zurückholen heißt: Datei ohne Zeitstempel nach `spiele/` schieben und den Dienst neu starten. Darf von Hand geleert werden. |
 | `daten/ruhmeshalle.json` | die gekrönten Kaiser |
 
 Die Trennung ist wichtig: die Lobby liest den Ordner `spiele` vollständig ein.

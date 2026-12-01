@@ -263,3 +263,95 @@ test('Ein Rundenname darf kein Markup enthalten', () => {
     assert.ok(e.spiel, `"${gut}" muss durchgehen: ${e.fehler || ''}`);
   }
 });
+
+// ---- Runden loeschen (Work Item 3) -----------------------------------------
+
+/** Dieselben Konten, aber mit klar gesetztem Verwalterrecht. */
+function rollen() {
+  const a = aufbau();
+  const ohne = k => ({ ...k, admin: false });
+  return { ...a, anna: ohne(a.anna), bert: ohne(a.bert), cleo: ohne(a.cleo),
+           chef: { ...a.cleo, name: 'CHEF', admin: true } };
+}
+const spielDatei = id => path.join(process.env.KAISER_DATEN, 'spiele', id + '.json');
+const abgelegte = id => {
+  try {
+    return fs.readdirSync(path.join(process.env.KAISER_DATEN, 'abgelegt'))
+      .filter(f => f.startsWith(id + '.'));
+  } catch { return []; }
+};
+
+test('Eine wartende Runde löscht nur, wer sie eröffnet hat, oder die Verwaltung', () => {
+  const { l, k, anna, bert, chef } = rollen();
+  const e = l.anlegen('Wartesaal', { von: anna.name });
+  l.beitreten(e.spiel.id, anna, {});
+  l.beitreten(e.spiel.id, bert, {});
+  const sicht = wer => l.sicht(k.oeffentlich(wer)).runden.find(r => r.name === 'Wartesaal');
+  assert.equal(sicht(anna).loeschbar, true);
+  assert.equal(sicht(bert).loeschbar, false);
+  assert.match(l.loeschen(e.spiel.id, bert).fehler, /eröffnet hat/);
+  assert.ok(l.spiel(e.spiel.id), 'abgewiesen heisst: die Runde steht noch');
+  assert.equal(l.loeschen(e.spiel.id, anna).ok, true);
+  assert.equal(l.spiel(e.spiel.id), null);
+
+  const z = l.anlegen('Wartesaal', { von: anna.name });
+  assert.ok(z.spiel, 'der Name ist wieder frei');
+  assert.equal(l.loeschen(z.spiel.id, chef).ok, true, 'die Verwaltung darf es auch');
+});
+
+test('Eine laufende Runde löscht nur die Verwaltung; der Stand wird abgelegt', () => {
+  const { l, anna, bert, cleo, chef } = rollen();
+  const e = l.anlegen('Dauerlauf', { von: anna.name });
+  l.beitreten(e.spiel.id, anna, {});
+  l.beitreten(e.spiel.id, bert, {});
+  e.spiel.starten();
+  l.allesSichern();
+  const id = e.spiel.id;
+  assert.ok(fs.existsSync(spielDatei(id)));
+
+  assert.match(l.loeschen(id, anna).fehler, /nur die Verwaltung/, 'auch wer sie eroeffnet hat');
+  assert.match(l.loeschen(id, cleo).fehler, /nur die Verwaltung/);
+  assert.ok(l.spiel(id) && fs.existsSync(spielDatei(id)), 'nichts ist passiert');
+
+  const erg = l.loeschen(id, chef);
+  assert.equal(erg.ok, true);
+  assert.equal(erg.lief, true);
+  assert.equal(l.spiel(id), null);
+  assert.ok(!fs.existsSync(spielDatei(id)), 'aus daten/spiele ist sie fort');
+  assert.equal(abgelegte(id).length, 1, 'und liegt in daten/abgelegt');
+  assert.equal(new Lobby().spiel(id), null, 'ein Neustart holt sie nicht zurueck');
+});
+
+test('Eine beendete Runde löscht jeder Mitspieler, die Ruhmeshalle bleibt', () => {
+  const { l, anna, bert, cleo } = rollen();
+  const e = l.anlegen('Kaiserrunde', { von: anna.name });
+  l.beitreten(e.spiel.id, anna, {});
+  l.beitreten(e.spiel.id, bert, {});
+  e.spiel.starten();
+  e.spiel.sieger = 'ANNA';
+  e.spiel.phase = 'ende';
+  l.allesSichern();
+  const halle = path.join(process.env.KAISER_DATEN, 'ruhmeshalle.json');
+  fs.writeFileSync(halle, JSON.stringify([{ name: 'ANNA', jahr: 1760, runde: 'Kaiserrunde' }]));
+  const vorher = fs.readFileSync(halle, 'utf8');
+
+  assert.match(l.loeschen(e.spiel.id, cleo).fehler, /mitgespielt/, 'Fremde nicht');
+  const erg = l.loeschen(e.spiel.id, bert);
+  assert.equal(erg.ok, true, 'Mitspieler ja, auch wenn er sie nicht eroeffnet hat');
+  assert.equal(erg.lief, false);
+  assert.equal(fs.readFileSync(halle, 'utf8'), vorher, 'die Ruhmeshalle ist unberuehrt');
+  fs.unlinkSync(halle);
+});
+
+test('Auch ohne Kaiser gilt eine Runde als beendet, wenn alle tot sind', () => {
+  const { l, k, anna, bert } = rollen();
+  const e = l.anlegen('Totenstille', { von: anna.name });
+  l.beitreten(e.spiel.id, anna, {});
+  l.beitreten(e.spiel.id, bert, {});
+  e.spiel.starten();
+  e.spiel.phase = 'ende';
+  const r = l.sicht(k.oeffentlich(bert)).runden.find(x => x.name === 'Totenstille');
+  assert.equal(r.beendet, true);
+  assert.equal(r.loeschbar, true);
+  assert.match(l.loeschen('gibt-es-nicht', bert).fehler, /gibt es nicht mehr/);
+});

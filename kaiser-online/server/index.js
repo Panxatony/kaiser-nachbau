@@ -301,6 +301,23 @@ function behandeln(ws, v, n) {
     return;
   }
 
+  if (typ === 'spielLoeschen') {
+    // Die ganze Runde, nicht nur der eigene Platz. Wer darf, steht in lobby.js.
+    const id = String(n.spielId || '');
+    const e = lobby.loeschen(id, v.konto);
+    if (e.fehler) { senden(ws, 'fehler', { text: e.fehler }); lobbyVerteilen(); return; }
+    console.log(`${v.konto.name} hat die Runde ${id} geloescht${e.lief ? ' (sie lief noch)' : ''}.`);
+    // Wer gerade darin sitzt, landet in der Lobby und erfaehrt, warum
+    for (const [w, x] of verbindungen) {
+      if (x.spielId !== id || !x.konto) continue;
+      x.spielId = null;
+      if (w !== ws) senden(w, 'hinweis', { text: `Die Runde „${e.name}“ wurde von ${v.konto.name} gelöscht.` });
+    }
+    senden(ws, 'hinweis', { text: `Die Runde „${e.name}“ ist gelöscht.` });
+    lobbyVerteilen();
+    return;
+  }
+
   // ---- Verwaltung, nur fuer Verwalter ------------------------------------
   if (typ === 'eigenesKennwortAendern') {
     const e = konten.eigenesKennwortAendern(v.konto.name, n.alt, n.neu);

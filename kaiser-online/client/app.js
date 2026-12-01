@@ -285,7 +285,7 @@ function lobbyZeichnen() {
   }
 
   $('rundenListe').innerHTML = runden.map((r, i) => {
-    const lage = r.beendet ? `beendet, Kaiser ist ${esc(r.sieger)}`
+    const lage = r.beendet ? (r.sieger ? `beendet, Kaiser ist ${esc(r.sieger)}` : 'beendet, ohne Kaiser')
       : r.gestartet ? `läuft, Anno ${r.jahr}, ${phaseName(r.phase)}`
       : 'wartet auf Mitspieler';
     const regeln = r.regelwerkName || 'Original 1984';
@@ -310,6 +310,10 @@ function lobbyZeichnen() {
       knoepfe = `<span class="klein">${r.gestartet ? 'Läuft bereits, kein Einstieg mehr.' : 'Voll besetzt.'}</span>`;
     }
 
+    if (r.loeschbar) {
+      knoepfe += `<button data-loeschen-runde="${esc(r.id)}" class="gefahr">Runde löschen</button>`;
+    }
+
     return `<div class="runde${r.dabei ? ' meine' : ''}">
       <div class="rundenkopf">
         <span class="rundenname">${esc(r.name)}</span>
@@ -330,6 +334,24 @@ function lobbyZeichnen() {
     b.onclick = () => sende('spielOeffnen', { spielId: b.dataset.oeffnen }));
   liste.querySelectorAll('[data-verlassen]').forEach(b =>
     b.onclick = () => sende('spielVerlassen', { spielId: b.dataset.verlassen }));
+  liste.querySelectorAll('[data-loeschen-runde]').forEach(b => b.onclick = () => {
+    const r = runden.find(x => x.id === b.dataset.loeschenRunde);
+    if (!r) return;
+    if (r.gestartet && !r.beendet) {
+      // Hier nimmt man anderen ihr Spiel weg; ein Klick zu viel genuegt nicht
+      const andere = r.spieler.filter(s => !s.selbst).map(s => s.name).join(', ');
+      const eingabe = prompt(`Die Runde "${r.name}" LÄUFT NOCH (Anno ${r.jahr}).\n`
+        + (andere ? `Sie nehmen damit ${andere} das Spiel weg.\n` : '')
+        + 'Zum Löschen bitte den Namen der Runde eintippen:');
+      if (eingabe == null) return;
+      if (eingabe.trim().toLowerCase() !== r.name.toLowerCase()) {
+        fehlerZeigen('Der Name stimmt nicht, die Runde bleibt bestehen.');
+        return;
+      }
+    } else if (!confirm(`Die Runde "${r.name}" für alle löschen?`
+      + (r.beendet ? ' Ein Eintrag in der Ruhmeshalle bleibt erhalten.' : ''))) return;
+    sende('spielLoeschen', { spielId: r.id });
+  });
   liste.querySelectorAll('[data-beitreten]').forEach(b => b.onclick = () => {
     const id = b.dataset.beitreten;
     const anrede = liste.querySelector(`[data-anrede="${id}"]`);
@@ -494,7 +516,7 @@ function rundeAusAdresse() {
   adresseSchonGefolgt = true;
   if (r && r.dabei) sende('spielOeffnen', { spielId: r.id });
   else if (r) fehlerZeigen(`In der Runde "${r.name}" haben Sie noch keinen Platz.`);
-  else fehlerZeigen(`Die Runde "${wunsch}" gibt es nicht.`);
+  else fehlerZeigen(`Die Runde "${wunsch}" gibt es nicht mehr. Hier sind die übrigen.`);
 }
 
 // ------------------------------------------------------------------ Anzeige

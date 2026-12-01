@@ -273,6 +273,7 @@ gehen darum nicht einmal über die Leitung.
 | `spielBeitreten` | `spielId`, `weiblich` | angemeldet |
 | `spielOeffnen` | `spielId` | angemeldet, Platz vorhanden |
 | `spielVerlassen` | `spielId` | angemeldet, Runde noch nicht gestartet |
+| `spielLoeschen` | `spielId` | wartend: wer eröffnet hat · beendet: Mitspieler · laufend: nur Verwalter |
 | `starten` | – | in einer Runde |
 | `einstellungen` | `planungsSekunden`, `diplomatieSekunden` | in einer Runde, vor dem Start |
 | `aktion` | `aktion`, `daten` | in einer Runde |

@@ -94,6 +94,24 @@ export function loeschen(id) {
   catch (e) { console.error('Spielstand konnte nicht geloescht werden:', e.message); return false; }
 }
 
+/**
+ * Legt einen Spielstand weg, statt ihn zu loeschen: die Datei wandert nach
+ * daten/abgelegt und bekommt den Zeitpunkt in den Namen. Die Lobby liest nur
+ * daten/spiele, die Runde ist fuer sie also fort; ein versehentlich
+ * geloeschtes Spiel laesst sich aber von Hand zurueckholen.
+ */
+export const ABGELEGT = path.join(DATENWURZEL, 'abgelegt');
+export function ablegen(id, jetzt = Date.now()) {
+  const name = id.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const datei = path.join(ORDNER, name + '.json');
+  try {
+    if (!fs.existsSync(datei)) return true;
+    fs.mkdirSync(ABGELEGT, { recursive: true });
+    fs.renameSync(datei, path.join(ABGELEGT, `${name}.${jetzt}.json`));
+    return true;
+  } catch (e) { console.error('Spielstand konnte nicht abgelegt werden:', e.message); return false; }
+}
+
 export function alleIds() {
   try {
     return fs.readdirSync(ORDNER).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5));
