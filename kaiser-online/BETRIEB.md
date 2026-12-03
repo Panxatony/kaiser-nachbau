@@ -154,7 +154,7 @@ Die Zugangsdaten gehören in eine Datei, die nur root lesen kann, etwa
 KAISER_SMTP_HOST="mail.example.org"
 KAISER_SMTP_PORT="587"
 KAISER_SMTP_USER="kaiser@example.org"
-KAISER_SMTP_KENNWORT="..."
+KAISER_SMTP_PASS="..."
 KAISER_SMTP_VON="Kaiser <kaiser@example.org>"
 KAISER_ADRESSE_WEB="https://<domain>/"
 ```

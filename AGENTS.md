@@ -35,7 +35,7 @@ Trennung gilt für `kaiser-online/BETRIEB.md` und `BETRIEB.lokal.md`.
 * **Auf dem Proxyhost nichts von Hand ändern.** Der vHost wird per Ansible
   verwaltet; eine Handänderung ist beim nächsten Lauf weg.
 * **Keine Zugangsdaten in das Repository**, auch nicht in Beispielen, auch nicht
-  gekürzt. Platzhalter wie `KAISER_SMTP_KENNWORT="..."` sind in Ordnung, echte
+  gekürzt. Platzhalter wie `KAISER_SMTP_PASS="..."` sind in Ordnung, echte
   Werte nicht.
 
 ### Was erst nach Freigabe geschieht

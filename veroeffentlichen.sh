@@ -46,7 +46,7 @@ VERBOTEN=(
   'kaiser\.mammutjaeger'
   '@gmx\.de'
   '@vonhof-hunold\.de'
-  'KAISER_SMTP_KENNWORT="[^".]{6,}'
+  'KAISER_SMTP_(PASS|KENNWORT)="[^".]{6,}'
 )
 
 echo "Quelle: $QUELLE"
