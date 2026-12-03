@@ -809,7 +809,7 @@ function seiteErnte(r, i) {
       ${r.markt.flaeche == null ? '' : `<tr><td>Bestellte Fläche</td>
         <td class="zahl">${zahl(r.markt.flaeche)}</td><td>Hektar</td></tr>`}
       <tr><td>Kornpreis</td><td class="zahl">${zahl(r.markt.kornpreis)}</td><td>Taler je 1000 Maß</td></tr>
-      <tr><td>Landpreis</td><td class="zahl">${r.markt.landpreis.toFixed(1)}</td><td>Taler je Hektar</td></tr>
+      <tr><td>Landpreis</td><td class="zahl">${Math.round(r.markt.landpreis * 10)}</td><td>Taler je 10 Hektar</td></tr>
       <tr><td>Landbesitz</td><td class="zahl">${zahl(i.land)}</td><td>Hektar</td></tr>
       <tr><td>Vermögen</td><td class="zahl">${zahl(i.kasse)}</td><td>Taler</td></tr>
     </table></div>
@@ -835,8 +835,8 @@ function seiteMarkt(r, i) {
   return `<h3>Markt</h3>
     <p class="klein">Kornpreis ${zahl(r.markt.kornpreis)} Taler je 1000 Maß, der Verkauf
        bringt ${zahl(verkaufspreis(r.markt.kornpreis))} Taler je 1000 Maß.
-       Landpreis ${r.markt.landpreis.toFixed(1)} Taler je Hektar, der Verkauf bringt
-       ${(r.markt.landpreis * 0.9).toFixed(1)} Taler je Hektar.
+       Landpreis ${Math.round(r.markt.landpreis * 10)} Taler je 10 Hektar, der Verkauf bringt
+       ${(r.markt.landpreis * 9).toFixed(1).replace('.', ',')} Taler je 10 Hektar.
        Sie haben ${zahl(i.kasse)} Taler, ${zahl(i.korn)} Maß Korn und ${zahl(i.land)} Hektar Land.</p>
     <div class="reihe">
       ${zahlenfeld('mKorn', 'Korn (Maß)', 1000, { schritt: 1000, breite: 130 })}

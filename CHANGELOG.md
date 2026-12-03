@@ -70,6 +70,11 @@ sechzig Jahren spielt. Wo eine Regel vom Original abweicht, steht es dabei.
 
 ### Behoben
 
+- **Der Landpreis steht wieder so da wie im Original und im Handbuch:** als
+  Preis je 10 Hektar („43 Taler“), nicht je Hektar („4.3“). Das Handbuch
+  nennt 16 bis 70 Taler; unsere Anzeige lag um das Zehnfache darunter.
+  Gerechnet wurde immer richtig, an Kosten und Erlös ändert sich nichts.
+
 - **Spielernamen standen an sechs Stellen ohne Maskierung im HTML** (aus 18
   Meldungen von CodeQL). Ausnutzbar war es nicht, weil der Server Namen nur
   aus Buchstaben, Ziffern, Leerzeichen, Punkt und Bindestrich zulässt — aber

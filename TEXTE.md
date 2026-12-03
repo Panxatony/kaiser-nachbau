@@ -108,6 +108,12 @@ Baukosten, Bestände.
   lässt die Bezugsmenge offen; sie steckt in Zeile 497 (`q*c8/1000`). Wir nennen
   sie, weil eine Zahl ohne Bezug keine Auskunft ist. Die zehn Prozent Provision
   daneben stehen ausdrücklich im Handbuch.
+* **„Taler je 10 Hektar“**: Das Original zeigt den Landpreis verzehnfacht
+  („Landpreis 43 Taler“, Zeile 483: `SYSp,10*a`), rechnet aber mit dem
+  Zehntel je Hektar (Zeile 502: `q*c7`). Das Handbuch nennt dieselben Zahlen:
+  „ca. 16 bis 70 Taler“ (S. 15). Wir zeigen die Zahl des Originals und nennen
+  die Bezugsmenge dazu. Bis 03.12.2026 stand dort der Preis je Hektar (4,3),
+  was zum Handbuch nicht passte.
 * **Der Preis eines Manövers** steht bei uns auf dem Knopf. Das Original zeigt
   Truppenpreise an, den Manöverpreis nicht.
 * **„Wegen schlechter Landpolitik“** nennt bei uns den Grund der Amtsenthebung;

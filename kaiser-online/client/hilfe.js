@@ -78,7 +78,7 @@ export function hilfeZu(schritt, r, i) {
       absatz('Hier handeln Sie mit Korn und Land. Sie können beliebig oft kaufen und verkaufen, solange die Kasse es hergibt.') +
       liste([
         `Korn kostet ${zahl(r.markt.kornpreis)} Taler je tausend Maß.`,
-        `Land kostet ${komma(r.markt.landpreis)} Taler je Hektar.`,
+        `Land kostet ${Math.round(r.markt.landpreis * 10)} Taler je 10 Hektar.`,
         'Bei jeder Verkaufsaktion werden zehn Prozent Provision abgezogen.',
         'Der Markt gibt nicht beliebig viel Korn her. Ist der Vorrat erschöpft, meldet er es.',
         'Jeder Einwohner erfordert mindestens einen Hektar Land.'
