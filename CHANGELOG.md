@@ -65,6 +65,8 @@ sechzig Jahren spielt. Wo eine Regel vom Original abweicht, steht es dabei.
   Wer gerade in der Runde sitzt, landet mit einem Hinweis in der Lobby. Der
   Eintrag in der Ruhmeshalle bleibt. Der Spielstand wird nicht vernichtet,
   sondern auf dem Server nach `daten/abgelegt/` geschoben.
+- Eine beendete Runde trägt in der Lobby den Knopf *Ansehen* statt
+  *Weiterspielen*.
 
 ### Behoben
 

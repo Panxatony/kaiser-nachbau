@@ -295,7 +295,7 @@ function lobbyZeichnen() {
 
     let knoepfe = '';
     if (r.dabei) {
-      knoepfe = `<button data-oeffnen="${esc(r.id)}" class="gut">${r.gestartet ? 'Weiterspielen' : 'Zum Warteraum'}</button>`;
+      knoepfe = `<button data-oeffnen="${esc(r.id)}" class="gut">${r.beendet ? 'Ansehen' : r.gestartet ? 'Weiterspielen' : 'Zum Warteraum'}</button>`;
       if (!r.gestartet) knoepfe += `<button data-verlassen="${esc(r.id)}" class="gefahr">Platz aufgeben</button>`;
     } else if (r.beitretbar) {
       // Das Fuerstentum wird beim Start verlost; vorher steht nichts fest.
